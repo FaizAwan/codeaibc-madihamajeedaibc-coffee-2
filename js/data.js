@@ -1,38 +1,132 @@
-// Ember & Oak — demo menu data (browser-only demo site, no backend)
+// Demo menu data for Ember & Oak — real photos from Unsplash (free to use)
 const MENU = [
-  { id: 1, name: "Ember Espresso", cat: "coffee", price: 320, desc: "Our signature dark roast pulled short and syrupy with a hazelnut finish.", meta: "Double shot · Yirgacheffe · 18g in, 36g out", art: "espresso", hue: "#5a3a24" },
-  { id: 2, name: "Oak Flat White", cat: "coffee", price: 480, desc: "Velvety micro-foam over a ristretto double. Smooth, sweet, no bitterness.", meta: "Ristretto base · Whole, oat or almond milk", art: "latte", hue: "#8a5a33" },
-  { id: 3, name: "Slow Filter V60", cat: "coffee", price: 520, desc: "Single-origin pour-over, brewed to order. Ask what's on the grinder today.", meta: "Rotating origin · 3-minute brew · Free refill", art: "v60", hue: "#a2601c" },
-  { id: 4, name: "Cardamom Latte", cat: "coffee", price: 550, desc: "House cardamom syrup, double shot and steamed milk. Our most-ordered drink.", meta: "House syrup · Lightly spiced · Oat milk friendly", art: "latte", hue: "#b4763a" },
-  { id: 5, name: "Iced Oak Cold Brew", cat: "cold", price: 490, desc: "Steeped 18 hours, served over hand-cut ice with orange peel.", meta: "18-hour steep · Low acidity · Strong", art: "iced", hue: "#3d2a1c" },
-  { id: 6, name: "Iced Matcha Cloud", cat: "cold", price: 560, desc: "Ceremonial-grade matcha under cold milk foam, lightly sweetened.", meta: "Uji matcha · Vanilla bean sugar · Vegetarian", art: "matcha", hue: "#6b7f5e" },
-  { id: 7, name: "Butter Croissant", cat: "bakes", price: 350, desc: "Laminated over three days, baked at 5:45 am. Flaky, rich, gone by noon.", meta: "Baked in-house · 72-hour dough · Contains dairy", art: "croissant", hue: "#c48a3f" },
-  { id: 8, name: "Walnut Banana Loaf", cat: "bakes", price: 320, desc: "Thick-cut slice, toasted on request, salted butter on the side.", meta: "Toasted option · Toasted walnuts · Vegetarian", art: "loaf", hue: "#8a6a45" },
-  { id: 9, name: "Dark Chocolate Cookie", cat: "bakes", price: 280, desc: "Crackled top, molten 70% centre, a pinch of sea salt.", meta: "70% dark chocolate · Warm from the oven", art: "cookie", hue: "#4a352a" },
-  { id: 10, name: "Masala Chai Pot", cat: "tea", price: 380, desc: "Slow-simmered for a full pot: assam, ginger, cardamom, clove.", meta: "Serves two · Whole spices · Brewed 12 minutes", art: "chai", hue: "#9a5a2e" },
-  { id: 11, name: "Earl Grey, Loose Leaf", cat: "tea", price: 300, desc: "Proper loose-leaf pot with bergamot that actually smells of bergamot.", meta: "Full pot · Refilled once free · With honey", art: "tea", hue: "#6b5a7a" },
-  { id: 12, name: "Honey Lemon Soda", cat: "cold", price: 420, desc: "Sparkling, sharp and refreshing — the summer regular.", meta: "Raw honey · Fresh lemon · House soda", art: "soda", hue: "#c9a13a" },
+  {
+    id: "espresso",
+    name: "Ember Espresso",
+    cat: "espresso",
+    price: 2.8,
+    desc: "Our house blend pulled short and syrupy — dark chocolate, orange peel, a long caramel finish.",
+    meta: "18g in · 36g out · 27 seconds",
+    tag: "House blend",
+    img: "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=800&q=70",
+    alt: "Double espresso in a small white cup with golden crema"
+  },
+  {
+    id: "flatwhite",
+    name: "Silk Flat White",
+    cat: "espresso",
+    price: 3.6,
+    desc: "Double ristretto under velvet micro-foam. Small, strong and impossibly smooth.",
+    meta: "6oz · whole, oat or almond",
+    tag: "Most loved",
+    img: "https://images.unsplash.com/photo-1561047029-3000c68339ca?auto=format&fit=crop&w=800&q=70",
+    alt: "Flat white in a ceramic cup with fine micro-foam"
+  },
+  {
+    id: "cortado",
+    name: "Oak Cortado",
+    cat: "espresso",
+    price: 3.2,
+    desc: "Equal parts espresso and warm milk, served in glass. The connoisseur's afternoon pick-me-up.",
+    meta: "4oz · single origin rotation",
+    tag: "Single origin",
+    img: "https://images.unsplash.com/photo-1572286258217-40142d04c9b5?auto=format&fit=crop&w=800&q=70",
+    alt: "Cortado served in a small glass with layered milk"
+  },
+  {
+    id: "v60",
+    name: "V60 Slow Pour",
+    cat: "brew",
+    price: 4.5,
+    desc: "Rotating single origin, brewed by hand over three minutes. Bright, tea-like and clean.",
+    meta: "Ask your barista for this week's farm",
+    tag: "Brew bar",
+    img: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=70",
+    alt: "Pour-over coffee dripping from a V60 filter into a glass server"
+  },
+  {
+    id: "coldbrew",
+    name: "18-Hour Cold Brew",
+    cat: "brew",
+    price: 4.0,
+    desc: "Steeped overnight, served over a single big cube. Chocolatey, low-acid and endlessly drinkable.",
+    meta: "Nitro available on weekends",
+    tag: "Cold",
+    img: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=800&q=70",
+    alt: "Cold brew coffee in a tall glass with ice cubes"
+  },
+  {
+    id: "cappuccino",
+    name: "Classic Cappuccino",
+    cat: "espresso",
+    price: 3.4,
+    desc: "The Italian way: a third espresso, a third steamed milk, a third airy foam, dusted with cocoa.",
+    meta: "8oz · cocoa dusting",
+    tag: "Classic",
+    img: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=70",
+    alt: "Cappuccino with thick foam and a dusting of cocoa"
+  },
+  {
+    id: "mocha",
+    name: "Midnight Mocha",
+    cat: "espresso",
+    price: 4.2,
+    desc: "Espresso stirred through 70% dark chocolate, topped with softly whipped cream.",
+    meta: "12oz · extra shot +£0.80",
+    tag: "Sweet",
+    img: "https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?auto=format&fit=crop&w=800&q=70",
+    alt: "Mocha topped with whipped cream in a glass mug"
+  },
+  {
+    id: "croissant",
+    name: "Butter Croissant",
+    cat: "bakes",
+    price: 2.9,
+    desc: "Laminated over three days, baked at 6am. Shatteringly crisp outside, honeycombed within.",
+    meta: "Baked fresh daily · sells out by 11",
+    tag: "Bakery",
+    img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=70",
+    alt: "Golden flaky butter croissants on a baking tray"
+  },
+  {
+    id: "bananabread",
+    name: "Walnut Banana Bread",
+    cat: "bakes",
+    price: 3.1,
+    desc: "Toasted to order, salted butter on the side. Grandma's recipe, no notes.",
+    meta: "Contains nuts · vegan option",
+    tag: "Bakery",
+    img: "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&w=800&q=70",
+    alt: "Slice of banana bread with walnuts on a plate"
+  },
+  {
+    id: "beans",
+    name: "House Beans 250g",
+    cat: "beans",
+    price: 11.0,
+    desc: "Take the blend home. Roasted Mondays, restocked Fridays, ground to your brewer on request.",
+    meta: "Whole bean or ground · espresso / filter",
+    tag: "Take home",
+    img: "https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=800&q=70",
+    alt: "Freshly roasted coffee beans spilling from a scoop"
+  },
+  {
+    id: "ethiopia",
+    name: "Ethiopia Guji 250g",
+    cat: "beans",
+    price: 14.5,
+    desc: "Washed heirloom lot from the Guji zone. Blueberry, jasmine, bergamot — a show-off filter roast.",
+    meta: "Roasted this week · 250g",
+    tag: "Single origin",
+    img: "https://images.unsplash.com/photo-1587734195503-904fca47e0e9?auto=format&fit=crop&w=800&q=70",
+    alt: "Bag of single origin coffee beans beside a cup"
+  }
 ];
 
 const CATEGORIES = [
   { id: "all", label: "Everything" },
-  { id: "coffee", label: "Coffee" },
-  { id: "cold", label: "Cold drinks" },
-  { id: "tea", label: "Tea & chai" },
-  { id: "bakes", label: "Fresh bakes" },
+  { id: "espresso", label: "Espresso bar" },
+  { id: "brew", label: "Slow brews" },
+  { id: "bakes", label: "Bakes" },
+  { id: "beans", label: "Beans to go" }
 ];
-
-// Inline SVG art per drink type (original, simple line illustrations)
-const ART = {
-  espresso: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 24h30v12a10 10 0 0 1-10 10h-10a10 10 0 0 1-10-10z"/><path d="M44 27h5a5 5 0 0 1 0 10h-5"/><path d="M22 18c0-2 1.6-2 1.6-4M29 18c0-2 1.6-2 1.6-4"/></svg>',
-  latte: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 22h34v14a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12z"/><path d="M46 25h5a5 5 0 0 1 0 10h-5"/><path d="M12 30h34"/></svg>',
-  v60: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M16 18h32l-12 18v12h-8V36z"/><path d="M24 50h16"/><path d="M22 12c0-2 1.4-2 1.4-4M32 12c0-2 1.4-2 1.4-4"/></svg>',
-  iced: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 14h24l-3 40a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4z"/><path d="M26 28l12 8M38 26l-12 10"/></svg>',
-  matcha: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M16 26h32v6a16 10 0 0 1-32 0z"/><path d="M14 26h36"/><path d="M24 18c4-4 12-4 16 0"/></svg>',
-  croissant: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 40c4-14 12-22 22-22s18 8 22 22c-6 4-12 6-22 6s-16-2-22-6z"/><path d="M22 24c-3 6-4 12-3 18M42 24c3 6 4 12 3 18"/></svg>',
-  loaf: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 28h40v18a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4z"/><path d="M12 28c8-8 32-8 40 0"/><path d="M24 34c2 2 4 2 6 0M36 36c2 2 4 2 6 0"/></svg>',
-  cookie: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="32" cy="32" r="20"/><circle cx="26" cy="26" r="1.5"/><circle cx="38" cy="30" r="1.5"/><circle cx="30" cy="40" r="1.5"/><circle cx="40" cy="40" r="1.5"/></svg>',
-  chai: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 26h28v10a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10z"/><path d="M42 28h5a5 5 0 0 1 0 10h-5"/><path d="M22 20c0-2 1.6-2 1.6-4M30 20c0-2 1.6-2 1.6-4"/></svg>',
-  tea: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 24h24v12a10 10 0 0 1-10 10h-4a10 10 0 0 1-10-10z"/><path d="M30 24c0-6 4-6 4-10"/><path d="M20 52h20"/></svg>',
-  soda: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 12h20v6l-2 34a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4l-2-34z"/><path d="M22 30h20"/></svg>',
-};

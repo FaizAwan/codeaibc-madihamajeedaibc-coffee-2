@@ -1,139 +1,239 @@
-// Ember & Oak — app logic: filters, search, modal, booking, theme, reveals
-(function () {
-  "use strict";
+// Ember & Oak — app logic (menu, filters, modal, booking, theme, counters)
+"use strict";
 
-  const $ = (sel) => document.querySelector(sel);
-  const money = (n) => "Rs " + n.toLocaleString("en-PK");
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (sel, root = document) => root.querySelector(sel);
+const money = (n) => "£" + n.toFixed(2);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // ---- Toast ----
-  let toastTimer;
-  function toast(msg) {
-    const el = $("#toast");
-    el.textContent = msg;
-    el.hidden = false;
-    requestAnimationFrame(() => el.classList.add("show"));
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      el.classList.remove("show");
-      setTimeout(() => (el.hidden = true), 300);
-    }, 2600);
+// ---------- toast ----------
+let toastTimer;
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+}
+
+// ---------- filters + search ----------
+let activeCat = "all";
+let query = "";
+
+function renderFilters() {
+  const row = $("#filterRow");
+  row.innerHTML = "";
+  CATEGORIES.forEach((c) => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (c.id === activeCat ? " active" : "");
+    btn.type = "button";
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", String(c.id === activeCat));
+    btn.textContent = c.label;
+    btn.addEventListener("click", () => {
+      activeCat = c.id;
+      renderFilters();
+      renderMenu();
+    });
+    row.appendChild(btn);
+  });
+}
+
+function renderMenu() {
+  const grid = $("#menuGrid");
+  const status = $("#menuStatus");
+  const q = query.trim().toLowerCase();
+  const items = MENU.filter((m) =>
+    (activeCat === "all" || m.cat === activeCat) &&
+    (!q || (m.name + " " + m.desc + " " + m.tag).toLowerCase().includes(q))
+  );
+
+  grid.innerHTML = "";
+  if (!items.length) {
+    status.textContent = "Nothing matches that — try another word or category.";
+    return;
+  }
+  status.textContent = "";
+
+  items.forEach((item, i) => {
+    const card = document.createElement("article");
+    card.className = "menu-card reveal";
+    card.style.transitionDelay = Math.min(i * 60, 300) + "ms";
+    card.innerHTML = `
+      <button type="button" class="menu-card-btn" data-id="${item.id}"
+              aria-label="View details for ${esc(item.name)}">
+        <figure class="menu-card-art">
+          <img src="${esc(item.img)}" alt="${esc(item.alt)}" width="800" height="600" loading="lazy">
+        </figure>
+        <div class="menu-card-body">
+          <span class="tag">${esc(item.tag)}</span>
+          <h3>${esc(item.name)}</h3>
+          <p>${esc(item.desc)}</p>
+        </div>
+        <div class="menu-card-foot">
+          <span class="price">${money(item.price)}</span>
+          <span class="view-link">Details →</span>
+        </div>
+      </button>`;
+    card.querySelector(".menu-card-btn").addEventListener("click", () => openProduct(item));
+    grid.appendChild(card);
+  });
+  observeReveal();
+}
+
+// ---------- product modal ----------
+let pmQty = 1;
+let pmItem = null;
+
+function openProduct(item) {
+  pmItem = item;
+  pmQty = 1;
+  $("#pmTag").textContent = item.tag;
+  $("#pmName").textContent = item.name;
+  $("#pmDesc").textContent = item.desc;
+  $("#pmMeta").textContent = item.meta;
+  $("#pmQty").textContent = "1";
+  $("#pmPrice").textContent = money(item.price);
+  const art = $("#pmArt");
+  art.innerHTML = `<img src="${esc(item.img)}" alt="${esc(item.alt)}" width="800" height="600">`;
+  openModal($("#productModal"));
+}
+
+function updatePmPrice() {
+  $("#pmQty").textContent = pmQty;
+  if (pmItem) $("#pmPrice").textContent = money(pmItem.price * pmQty);
+}
+
+function openModal(modal) {
+  closeAll();
+  modal.hidden = false;
+  requestAnimationFrame(() => modal.classList.add("open"));
+  $("#overlay").hidden = false;
+  document.body.style.overflow = "hidden";
+  const close = $("#pmClose");
+  if (close) close.focus();
+}
+
+function closeAll() {
+  document.querySelectorAll(".modal.open").forEach((m) => { m.classList.remove("open"); m.hidden = true; });
+  $("#overlay").hidden = true;
+  document.body.style.overflow = "";
+}
+
+// ---------- form errors ----------
+function setErr(id, msg) {
+  const p = document.querySelector(`.err[data-for="${id}"]`);
+  if (p) p.textContent = msg;
+  const input = document.getElementById(id);
+  if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+
+function clearErrors() {
+  ["bkName", "bkDate", "bkTime"].forEach((id) => setErr(id, ""));
+}
+
+// ---------- rewards (info only) ----------
+function renderRewards() {
+  const row = $("#beanRow");
+  row.innerHTML = "";
+  for (let i = 0; i < 10; i++) {
+    const bean = document.createElement("span");
+    bean.className = "bean" + (i < 9 ? " full" : "");
+    bean.textContent = "●";
+    row.appendChild(bean);
+  }
+  $("#rewardsNote").textContent = "9 stamps to go until your free cup — stamps never expire.";
+}
+
+// ---------- counters ----------
+function animateCounters() {
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = Number(el.dataset.count);
+    const t0 = performance.now();
+    const dur = 1400;
+    const step = (now) => {
+      const p = Math.min((now - t0) / dur, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+// ---------- reveal on scroll ----------
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.isIntersecting) {
+      e.target.classList.add("in");
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+function observeReveal() {
+  document.querySelectorAll(".reveal:not(.in)").forEach((el) => revealObserver.observe(el));
+}
+
+// ---------- init ----------
+document.addEventListener("DOMContentLoaded", () => {
+  $("#year").textContent = new Date().getFullYear();
+  renderFilters();
+  renderMenu();
+  renderRewards();
+  observeReveal();
+
+  // hero counters once hero is visible
+  const heroStats = $(".hero-stats");
+  if (heroStats) {
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => e.isIntersecting)) { animateCounters(); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(heroStats);
   }
 
-  // ---- Theme ----
-  const savedTheme = localStorage.getItem("eo-theme");
-  if (savedTheme) document.documentElement.dataset.theme = savedTheme;
-  $("#themeToggle").addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("eo-theme", next);
+  // search
+  $("#menuSearch").addEventListener("input", (e) => {
+    query = e.target.value;
+    renderMenu();
   });
 
-  // ---- Mobile nav ----
-  const nav = $("#mainNav"), navToggle = $("#navToggle");
+  // modal controls
+  $("#pmMinus").addEventListener("click", () => { if (pmQty > 1) { pmQty--; updatePmPrice(); } });
+  $("#pmPlus").addEventListener("click", () => { if (pmQty < 9) { pmQty++; updatePmPrice(); } });
+  $("#pmClose").addEventListener("click", closeAll);
+  $("#overlay").addEventListener("click", closeAll);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+
+  // sticky header
+  const head = $("#siteHead");
+  const onScroll = () => head.classList.toggle("scrolled", window.scrollY > 24);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // mobile nav
+  const navToggle = $("#navToggle");
+  const nav = $("#mainNav");
   navToggle.addEventListener("click", () => {
     const open = nav.classList.toggle("open");
     navToggle.setAttribute("aria-expanded", String(open));
   });
-  nav.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") { nav.classList.remove("open"); navToggle.setAttribute("aria-expanded", "false"); }
+  nav.querySelectorAll(".nav-links a").forEach((a) =>
+    a.addEventListener("click", () => {
+      nav.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    }));
+
+  // theme toggle
+  const root = document.documentElement;
+  const saved = localStorage.getItem("eo-theme");
+  if (saved) root.dataset.theme = saved;
+  $("#themeToggle").addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("eo-theme", next); } catch (_) { /* storage unavailable */ }
   });
 
-  // ---- Filters + search ----
-  let activeCat = "all", query = "";
-  function renderFilters() {
-    const row = $("#filterRow");
-    row.innerHTML = "";
-    CATEGORIES.forEach((c) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip";
-      b.textContent = c.label;
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(c.id === activeCat));
-      b.addEventListener("click", () => { activeCat = c.id; renderFilters(); renderMenu(); });
-      row.appendChild(b);
-    });
-  }
-
-  function renderMenu() {
-    const grid = $("#menuGrid"), status = $("#menuStatus");
-    const q = query.trim().toLowerCase();
-    const items = MENU.filter((m) =>
-      (activeCat === "all" || m.cat === activeCat) &&
-      (!q || m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q))
-    );
-    grid.innerHTML = "";
-    if (!items.length) {
-      status.textContent = q
-        ? 'Nothing matches "' + q + '" — try "latte" or "croissant".'
-        : "Nothing in this category yet.";
-      return;
-    }
-    status.textContent = items.length + (items.length === 1 ? " item" : " items") + (q ? " matching “" + q + "”" : "");
-    items.forEach((m) => {
-      const card = document.createElement("button");
-      card.type = "button";
-      card.className = "menu-card reveal";
-      card.setAttribute("aria-label", m.name + ", " + money(m.price) + " — view details");
-      card.innerHTML =
-        '<div class="menu-card-art" style="background:linear-gradient(145deg,' + esc(m.hue) + ',' + esc(m.hue) + 'cc)">' + (ART[m.art] || ART.latte) + "</div>" +
-        '<div class="menu-card-body"><h3>' + esc(m.name) + "</h3><p>" + esc(m.desc) + "</p></div>" +
-        '<div class="menu-card-foot"><span class="tag">' + esc((CATEGORIES.find((c) => c.id === m.cat) || {}).label || "") + '</span><span class="price">' + money(m.price) + "</span></div>";
-      card.addEventListener("click", () => openProduct(m));
-      grid.appendChild(card);
-      observeReveal(card);
-    });
-  }
-
-  $("#menuSearch").addEventListener("input", (e) => { query = e.target.value; renderMenu(); });
-
-  // ---- Product modal ----
-  let pmQty = 1;
-  function openProduct(m) {
-    pmQty = 1;
-    $("#pmQty").textContent = "1";
-    $("#pmTag").textContent = (CATEGORIES.find((c) => c.id === m.cat) || {}).label || "";
-    $("#pmName").textContent = m.name;
-    $("#pmDesc").textContent = m.desc;
-    $("#pmMeta").textContent = m.meta;
-    $("#pmPrice").textContent = money(m.price);
-    const art = $("#pmArt");
-    art.style.background = "linear-gradient(145deg," + m.hue + "," + m.hue + "cc)";
-    art.innerHTML = ART[m.art] || ART.latte;
-    openModal($("#productModal"));
-  }
-  $("#pmMinus").addEventListener("click", () => { pmQty = Math.max(1, pmQty - 1); $("#pmQty").textContent = pmQty; });
-  $("#pmPlus").addEventListener("click", () => { pmQty = Math.min(12, pmQty + 1); $("#pmQty").textContent = pmQty; });
-  $("#pmClose").addEventListener("click", closeAll);
-
-  function openModal(modal) {
-    $("#overlay").hidden = false;
-    modal.hidden = false;
-    requestAnimationFrame(() => { $("#overlay").classList.add("open"); modal.classList.add("open"); });
-    document.body.style.overflow = "hidden";
-  }
-  function closeAll() {
-    $("#overlay").classList.remove("open");
-    document.querySelectorAll(".modal.open").forEach((m) => m.classList.remove("open"));
-    setTimeout(() => {
-      document.querySelectorAll(".modal").forEach((m) => (m.hidden = true));
-      $("#overlay").hidden = true;
-    }, 250);
-    document.body.style.overflow = "";
-  }
-  $("#overlay").addEventListener("click", closeAll);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
-
-  // ---- Booking form ----
-  function setErr(id, msg) {
-    const el = $("#err-" + id);
-    if (el) el.textContent = msg || "";
-    const input = $("#" + id);
-    if (input) input.setAttribute("aria-invalid", msg ? "true" : "false");
-  }
-  function clearErrors() { ["bkName", "bkDate", "bkTime"].forEach((id) => setErr(id, "")); }
-
+  // booking form
   $("#bookingForm").addEventListener("submit", (e) => {
     e.preventDefault();
     clearErrors();
@@ -143,71 +243,9 @@
     let ok = true;
     if (name.length < 2) { setErr("bkName", "Please tell us your name."); ok = false; }
     if (!date) { setErr("bkDate", "Pick a date."); ok = false; }
-    else {
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      if (new Date(date + "T00:00") < today) { setErr("bkDate", "That date has already passed."); ok = false; }
-    }
     if (!time) { setErr("bkTime", "Pick a time."); ok = false; }
-    else if (time < "06:30" || time > "22:00") { setErr("bkTime", "We're open 6:30 am – 10 pm."); ok = false; }
     if (!ok) return;
-    const guests = $("#bkGuests").value;
-    const nice = new Date(date + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    toast("Table for " + guests + " reserved, " + name.split(" ")[0] + " — " + nice + " at " + time + ". See you there!");
+    toast(`Table for ${$("#bkGuests").value} reserved on ${date} at ${time} — see you soon, ${name}!`);
     e.target.reset();
   });
-
-  // ---- Loyalty beans (static full-card display) ----
-  function renderRewards() {
-    const row = $("#beanRow");
-    row.innerHTML = "";
-    const beanSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="6" ry="9" transform="rotate(30 12 12)"/><path d="M9 6c3 3 3 9 0 12" transform="rotate(30 12 12)"/></svg>';
-    for (let i = 0; i < 9; i++) {
-      const b = document.createElement("span");
-      b.className = "bean full";
-      b.innerHTML = beanSvg;
-      row.appendChild(b);
-    }
-    $("#rewardsNote").textContent = "A full card: nine beans, one free pour. We stamp yours in-store.";
-  }
-
-  // ---- Counters ----
-  function animateCounters() {
-    document.querySelectorAll("[data-count]").forEach((el) => {
-      const target = +el.dataset.count;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = target.toLocaleString(); return; }
-      const start = performance.now(), dur = 1400;
-      function step(now) {
-        const p = Math.min(1, (now - start) / dur);
-        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  }
-
-  // ---- Scroll reveals ----
-  const io = ("IntersectionObserver" in window)
-    ? new IntersectionObserver((entries) => {
-        entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-      }, { threshold: 0.12 })
-    : null;
-  function observeReveal(el) {
-    if (io) io.observe(el); else el.classList.add("in");
-  }
-  document.querySelectorAll(".section-head, .story-copy, .rewards-copy, .rewards-visual, .visit-info, .book-form").forEach((el) => {
-    el.classList.add("reveal");
-    observeReveal(el);
-  });
-
-  // ---- Header shadow ----
-  window.addEventListener("scroll", () => {
-    $("#siteHead").classList.toggle("scrolled", window.scrollY > 8);
-  }, { passive: true });
-
-  // ---- Init ----
-  $("#year").textContent = new Date().getFullYear();
-  renderFilters();
-  renderMenu();
-  renderRewards();
-  animateCounters();
-})();
+});
