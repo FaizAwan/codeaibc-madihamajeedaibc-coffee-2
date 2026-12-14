@@ -3,214 +3,183 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ember &amp; Oak — Coffee House</title>
-<meta name="description" content="Ember & Oak coffee house: order specialty coffee, earn loyalty beans, book a table." />
+<title>Ember &amp; Oak — Specialty Coffee House</title>
+<meta name="description" content="Ember & Oak: small-batch roasted specialty coffee, fresh bakes and a warm corner to slow down." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+<a class="skip-link" href="#menu">Skip to menu</a>
 
-<header class="site-header" id="siteHeader">
-  <a class="brand" href="#top" aria-label="Ember and Oak home">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3c3 5-4 7-1 12-5-1-6-5-4-8-4 3-5 8-2 12a9 9 0 0 0 16-4c1-6-4-9-9-12Z" fill="currentColor"/></svg>
-    <span>Ember &amp; Oak</span>
-  </a>
-  <nav class="main-nav" id="mainNav" aria-label="Main">
-    <a href="#menu">Menu</a>
-    <a href="#rewards">Rewards</a>
-    <a href="#visit">Visit us</a>
-  </nav>
-  <div class="header-actions">
-    <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
-    </button>
-    <button class="cart-btn" id="cartOpenBtn" aria-label="Open cart">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6h15l-1.5 9H8L6 3H3"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
-      <span class="cart-count" id="cartCount" hidden>0</span>
-    </button>
-    <button class="icon-btn nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 19c0-5 3-6 3-9 3 2 7 3 7 9a5 5 0 0 1-10 0z" fill="currentColor"/></svg>
+      <span>Ember &amp; Oak</span>
+    </a>
+    <nav id="mainNav" class="main-nav" aria-label="Main">
+      <a href="#menu">Menu</a>
+      <a href="#rewards">Rewards</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <div class="head-actions">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark theme">☾</button>
+      <button id="cartOpenBtn" class="cart-btn" type="button" aria-label="Open cart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 7h12l-1 12H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        <span id="cartCount" class="cart-count">0</span>
+      </button>
+      <button id="navToggle" class="icon-btn nav-toggle" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+    </div>
   </div>
 </header>
 
 <main id="top">
-  <!-- HERO -->
   <section class="hero">
-    <div class="hero-inner">
-      <p class="eyebrow">Roasted in small batches · Est. 2016</p>
-      <h1>Slow mornings,<br /><em>bold coffee.</em></h1>
-      <p class="lede">Single-origin espresso, house-baked pastries and a corner seat with your name on it. Order ahead and skip the queue.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="#menu">Order now</a>
-        <a class="btn btn-ghost" href="#visit">Book a table</a>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="hero-kicker">Small-batch roastery · Est. 2019</p>
+        <h1>Slow mornings, honest coffee.</h1>
+        <p class="hero-sub">Single-origin beans roasted in-house every Tuesday, poured by people who care about the ten seconds that matter.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#menu">Browse the menu</a>
+          <a class="btn btn-ghost" href="#visit">Book a table</a>
+        </div>
       </div>
-      <dl class="hero-stats">
-        <div><dt>Origins</dt><dd data-count="12">0</dd></div>
-        <div><dt>Cups daily</dt><dd data-count="480">0</dd></div>
-        <div><dt>Open till</dt><dd>9 pm</dd></div>
-      </dl>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="steam s1"></div><div class="steam s2"></div><div class="steam s3"></div>
-      <svg viewBox="0 0 200 200" class="cup-svg"><path d="M40 70h100v50a30 30 0 0 1-30 30H70a30 30 0 0 1-30-30V70Z" fill="var(--surface)"/><path d="M140 78h14a16 16 0 0 1 0 32h-14" fill="none" stroke="var(--surface)" stroke-width="8"/><rect x="30" y="62" width="120" height="14" rx="7" fill="var(--surface)"/></svg>
+      <div class="hero-art" aria-hidden="true">
+        <div class="cup">
+          <div class="cup-steam s1"></div>
+          <div class="cup-steam s2"></div>
+          <div class="cup-steam s3"></div>
+          <div class="cup-body"><div class="cup-foam"></div></div>
+          <div class="cup-saucer"></div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <!-- MENU -->
-  <section class="section" id="menu">
-    <div class="section-head">
-      <h2>The menu</h2>
+  <section class="stats wrap" aria-label="Shop at a glance">
+    <div class="stat"><strong data-count="14">0</strong><span>origins on rotation</span></div>
+    <div class="stat"><strong data-count="9">0</strong><span>bakes baked daily</span></div>
+    <div class="stat"><strong data-count="6">0</strong><span>years roasting</span></div>
+  </section>
+
+  <section id="menu" class="menu section">
+    <div class="wrap">
+      <h2 class="section-title">The menu</h2>
       <div class="menu-tools">
-        <label class="search-wrap">
-          <span class="sr-only">Search the menu</span>
-          <input type="search" id="menuSearch" placeholder="Search drinks &amp; bites…" />
+        <label class="search-label" for="menuSearch">Search
+          <input id="menuSearch" type="search" placeholder="Try “latte” or “croissant”" />
         </label>
-        <div class="filter-row" id="filterRow" role="tablist" aria-label="Menu categories"></div>
+        <div id="filterRow" class="filter-row" role="group" aria-label="Filter by category"></div>
       </div>
+      <p id="menuStatus" class="menu-status" role="status"></p>
+      <div id="menuGrid" class="menu-grid"></div>
     </div>
-    <p class="menu-status" id="menuStatus" role="status"></p>
-    <div class="menu-grid" id="menuGrid"></div>
   </section>
 
-  <!-- REWARDS -->
-  <section class="section rewards" id="rewards">
-    <div class="rewards-card">
-      <div class="rewards-copy">
-        <h2>Bean Rewards</h2>
-        <p>Earn 1 bean per drink. 10 beans = any free hand-brew. Your card lives in this browser.</p>
-        <div class="beans" id="beanRow" aria-label="Loyalty beans"></div>
-        <p class="rewards-note" id="rewardsNote">0 of 10 beans</p>
-        <button class="btn btn-primary" id="redeemBtn" disabled>Redeem free drink</button>
+  <section id="rewards" class="rewards section">
+    <div class="wrap rewards-grid">
+      <div>
+        <h2 class="section-title">Bean rewards</h2>
+        <p class="rewards-note">Every visit earns beans. Collect 10 and your next flat white is on the house.</p>
       </div>
-      <div class="rewards-stamp" aria-hidden="true">
-        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 6"/><text x="60" y="56" text-anchor="middle" class="stamp-num">10</text><text x="60" y="76" text-anchor="middle" class="stamp-label">BEANS</text></svg>
+      <div class="rewards-card">
+        <div id="beanRow" class="bean-row" aria-label="Loyalty beans collected"></div>
+        <p id="rewardsNote" class="rewards-status"></p>
+        <button id="redeemBtn" class="btn btn-primary" type="button">Redeem a free coffee</button>
       </div>
     </div>
   </section>
 
-  <!-- VISIT / BOOKING -->
-  <section class="section" id="visit">
-    <div class="visit-grid">
-      <div class="visit-info">
-        <h2>Visit us</h2>
-        <address>
-          14 Roastery Lane, Old Town<br />
-          Mon–Fri 7:00 – 21:00<br />
-          Sat–Sun 8:00 – 18:00
+  <section id="visit" class="visit section">
+    <div class="wrap visit-grid">
+      <div>
+        <h2 class="section-title">Visit us</h2>
+        <address class="visit-info">
+          14 Alder Lane, Riverside<br />
+          Mon–Fri 7:00–18:00 · Sat–Sun 8:00–17:00<br />
+          <a href="tel:+15550142">+1 555 0142</a>
         </address>
-        <ul class="visit-list">
-          <li>Free Wi-Fi &amp; power at every table</li>
-          <li>Cupping sessions every Saturday, 10 am</li>
-          <li>Dog-friendly patio</li>
-        </ul>
       </div>
-      <form class="booking-form" id="bookingForm" novalidate>
+      <form id="bookingForm" class="booking" novalidate>
         <h3>Book a table</h3>
         <div class="field">
           <label for="bkName">Name</label>
-          <input id="bkName" type="text" required autocomplete="name" />
-          <p class="err" data-err-for="bkName"></p>
+          <input id="bkName" name="bkName" type="text" autocomplete="name" required />
+          <p class="err" id="bkNameErr"></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="bkDate">Date</label>
+            <input id="bkDate" name="bkDate" type="date" required />
+            <p class="err" id="bkDateErr"></p>
+          </div>
+          <div class="field">
+            <label for="bkTime">Time</label>
+            <input id="bkTime" name="bkTime" type="time" min="07:00" max="17:30" required />
+            <p class="err" id="bkTimeErr"></p>
+          </div>
         </div>
         <div class="field">
           <label for="bkPeople">Guests</label>
-          <select id="bkPeople">
-            <option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          <select id="bkPeople" name="bkPeople" required>
+            <option value="2">2 people</option>
+            <option value="3">3 people</option>
+            <option value="4">4 people</option>
+            <option value="5">5 people</option>
+            <option value="6">6 people</option>
           </select>
+          <p class="err" id="bkPeopleErr"></p>
         </div>
-        <div class="field">
-          <label for="bkDate">Date</label>
-          <input id="bkDate" type="date" required />
-          <p class="err" data-err-for="bkDate"></p>
-        </div>
-        <div class="field">
-          <label for="bkTime">Time</label>
-          <input id="bkTime" type="time" min="07:00" max="20:30" required />
-          <p class="err" data-err-for="bkTime"></p>
-        </div>
-        <button class="btn btn-primary" type="submit">Reserve</button>
-        <p class="form-note">We hold tables for 15 minutes. Bookings are saved in this browser only.</p>
+        <button class="btn btn-primary" type="submit">Request table</button>
       </form>
     </div>
   </section>
 </main>
 
-<footer class="site-footer">
-  <p>© 2025 Ember &amp; Oak Coffee House · Brewed with care</p>
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <p>© 2025 Ember &amp; Oak Coffee House</p>
+    <p>Roasted on Alder Lane · Served with patience</p>
+  </div>
 </footer>
 
-<!-- CART DRAWER -->
-<div class="overlay" id="overlay" hidden></div>
-<aside class="drawer" id="cartDrawer" aria-label="Your cart" hidden>
-  <div class="drawer-head">
-    <h2>Your order</h2>
-    <button class="icon-btn" id="cartCloseBtn" aria-label="Close cart">✕</button>
+<!-- Cart drawer -->
+<aside id="cartDrawer" class="cart-drawer" aria-label="Your tray" aria-hidden="true">
+  <div class="cart-head">
+    <h2>Your tray</h2>
+    <button id="cartCloseBtn" class="icon-btn" type="button" aria-label="Close cart">✕</button>
   </div>
-  <div class="cart-items" id="cartItems"></div>
-  <div class="drawer-foot">
-    <div class="cart-total"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
-    <button class="btn btn-primary btn-block" id="checkoutBtn">Checkout</button>
+  <div id="cartItems" class="cart-items"></div>
+  <div class="cart-foot">
+    <div class="cart-total-row"><span>Total</span><strong id="cartTotal">$0.00</strong></div>
+    <button id="cartClearBtn" class="btn btn-ghost" type="button">Clear tray</button>
   </div>
 </aside>
 
-<!-- PRODUCT MODAL -->
-<div class="modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmName" hidden>
-  <div class="modal-card">
-    <button class="icon-btn modal-close" id="pmClose" aria-label="Close">✕</button>
-    <div class="pm-art" id="pmArt" aria-hidden="true"></div>
+<!-- Product modal -->
+<div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pmName" hidden>
+  <div class="modal-panel">
+    <button id="pmClose" class="icon-btn modal-close" type="button" aria-label="Close">✕</button>
+    <div id="pmArt" class="pm-art" aria-hidden="true"></div>
     <h3 id="pmName"></h3>
     <p id="pmDesc"></p>
     <div class="pm-row">
-      <span class="pm-price" id="pmPrice"></span>
+      <strong id="pmPrice" class="price"></strong>
       <div class="qty">
-        <button id="pmMinus" aria-label="Decrease quantity">−</button>
+        <button id="pmMinus" class="icon-btn" type="button" aria-label="Decrease quantity">−</button>
         <span id="pmQty" aria-live="polite">1</span>
-        <button id="pmPlus" aria-label="Increase quantity">+</button>
+        <button id="pmPlus" class="icon-btn" type="button" aria-label="Increase quantity">+</button>
       </div>
     </div>
-    <button class="btn btn-primary btn-block" id="pmAdd">Add to cart</button>
+    <button id="pmAdd" class="btn btn-primary btn-block" type="button">Add to tray</button>
   </div>
 </div>
 
-<!-- CHECKOUT MODAL -->
-<div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="ckTitle" hidden>
-  <div class="modal-card">
-    <button class="icon-btn modal-close" id="ckClose" aria-label="Close">✕</button>
-    <h3 id="ckTitle">Checkout</h3>
-    <form id="checkoutForm" novalidate>
-      <div class="field">
-        <label for="ckName">Name for the cup</label>
-        <input id="ckName" type="text" required />
-        <p class="err" data-err-for="ckName"></p>
-      </div>
-      <div class="field">
-        <label for="ckMode">Pickup or dine-in</label>
-        <select id="ckMode"><option>Pickup</option><option>Dine-in</option></select>
-      </div>
-      <div class="field">
-        <label for="ckNote">Notes (optional)</label>
-        <input id="ckNote" type="text" maxlength="120" placeholder="Oat milk, extra shot…" />
-      </div>
-      <div class="cart-total"><span>To pay</span><strong id="ckTotal">$0.00</strong></div>
-      <button class="btn btn-primary btn-block" type="submit">Place order</button>
-    </form>
-  </div>
-</div>
-
-<!-- ORDER CONFIRMATION -->
-<div class="modal" id="orderModal" role="dialog" aria-modal="true" hidden>
-  <div class="modal-card order-card">
-    <div class="order-check" aria-hidden="true">✓</div>
-    <h3>Order confirmed</h3>
-    <p id="orderSummary"></p>
-    <p class="order-track" id="orderTrack" aria-live="polite"></p>
-    <button class="btn btn-primary btn-block" id="orderDone">Done</button>
-  </div>
-</div>
-
-<div class="toast" id="toast" role="status" hidden></div>
+<div id="overlay" class="overlay" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="js/data.js"></script>
 <script src="js/cart.js"></script>

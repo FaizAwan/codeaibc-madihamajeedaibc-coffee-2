@@ -1,267 +1,281 @@
-// Ember & Oak — UI wiring: menu render, filters, modals, cart drawer, checkout, booking, theme
-(function () {
-  "use strict";
-  const $ = (s) => document.querySelector(s);
-  const money = (n) => "$" + n.toFixed(2);
-  const esc = (s) => { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; };
+/* Ember & Oak — app logic (menu, product modal, cart drawer, rewards, booking) */
+"use strict";
 
-  /* ---------- Theme ---------- */
-  const themeBtn = $("#themeToggle");
-  try { if (localStorage.getItem("emberoak.theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
-  themeBtn.addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme === "dark";
-    document.documentElement.dataset.theme = dark ? "" : "dark";
-    try { localStorage.setItem("emberoak.theme", dark ? "light" : "dark"); } catch {}
-  });
+const $ = (sel) => document.querySelector(sel);
+const money = (n) => "$" + n.toFixed(2);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* ---------- Toast ---------- */
-  let toastTimer;
-  function toast(msg) {
-    const t = $("#toast");
-    t.textContent = msg;
-    t.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
-  }
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
 
-  /* ---------- Menu ---------- */
-  let activeCat = "All";
-  let query = "";
+/* ---------- menu filters + grid ---------- */
+let activeFilter = "All";
+let searchTerm = "";
 
-  function renderFilters() {
-    const row = $("#filterRow");
-    row.innerHTML = "";
-    CATEGORIES.forEach((c) => {
-      const b = document.createElement("button");
-      b.className = "chip";
-      b.textContent = c;
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(c === activeCat));
-      b.addEventListener("click", () => { activeCat = c; renderFilters(); renderMenu(); });
-      row.appendChild(b);
+function renderFilters() {
+  const row = $("#filterRow");
+  const cats = ["All", ...new Set(MENU.map((m) => m.category))];
+  row.innerHTML = "";
+  cats.forEach((cat) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (cat === activeFilter ? " active" : "");
+    b.textContent = cat;
+    b.addEventListener("click", () => {
+      activeFilter = cat;
+      renderFilters();
+      renderMenu();
     });
-  }
-
-  function renderMenu() {
-    const grid = $("#menuGrid");
-    const status = $("#menuStatus");
-    const list = MENU.filter((m) =>
-      (activeCat === "All" || m.cat === activeCat) &&
-      (m.name + " " + m.desc + " " + m.tag).toLowerCase().includes(query)
-    );
-    grid.innerHTML = "";
-    status.textContent = list.length
-      ? `${list.length} item${list.length > 1 ? "s" : ""} · demo menu`
-      : "Nothing matches — try another search.";
-    list.forEach((p) => {
-      const card = document.createElement("button");
-      card.className = "menu-card";
-      card.setAttribute("aria-label", `${p.name}, ${money(p.price)} — view details`);
-      card.innerHTML = `
-        <div class="menu-card-art" style="background:${p.hue}">${p.art}</div>
-        <div class="menu-card-body">
-          <h3>${esc(p.name)}</h3>
-          <p>${esc(p.desc)}</p>
-          <div class="menu-card-foot">
-            <span class="price">${money(p.price)}</span>
-            <span class="tag">${esc(p.tag)}</span>
-          </div>
-        </div>`;
-      card.addEventListener("click", () => openProduct(p));
-      grid.appendChild(card);
-    });
-  }
-
-  $("#menuSearch").addEventListener("input", (e) => {
-    query = e.target.value.trim().toLowerCase();
-    renderMenu();
+    row.appendChild(b);
   });
+}
 
-  /* ---------- Product modal ---------- */
-  const pm = $("#productModal");
-  let pmProduct = null;
-  let pmQty = 1;
-
-  function openProduct(p) {
-    pmProduct = p; pmQty = 1;
-    $("#pmArt").textContent = p.art;
-    $("#pmArt").style.background = p.hue;
-    $("#pmName").textContent = p.name;
-    $("#pmDesc").textContent = p.desc;
-    $("#pmPrice").textContent = money(p.price);
-    $("#pmQty").textContent = "1";
-    openModal(pm);
-  }
-  $("#pmMinus").addEventListener("click", () => { pmQty = Math.max(1, pmQty - 1); $("#pmQty").textContent = pmQty; });
-  $("#pmPlus").addEventListener("click", () => { pmQty = Math.min(20, pmQty + 1); $("#pmQty").textContent = pmQty; });
-  $("#pmAdd").addEventListener("click", () => {
-    Cart.add(pmProduct.id, pmQty);
-    closeAll();
-    toast(`${pmQty} × ${pmProduct.name} added to cart`);
+function renderMenu() {
+  const grid = $("#menuGrid");
+  const status = $("#menuStatus");
+  const list = MENU.filter((m) => {
+    const okCat = activeFilter === "All" || m.category === activeFilter;
+    const okSearch = m.name.toLowerCase().includes(searchTerm) || m.desc.toLowerCase().includes(searchTerm);
+    return okCat && okSearch;
   });
-  $("#pmClose").addEventListener("click", closeAll);
+  grid.innerHTML = "";
+  if (!list.length) {
+    status.textContent = "Nothing matches that search — try another word.";
+    return;
+  }
+  status.textContent = list.length + " item" + (list.length > 1 ? "s" : "");
+  list.forEach((item) => {
+    const card = document.createElement("article");
+    card.className = "menu-card";
+    card.innerHTML =
+      '<div class="menu-card-art" aria-hidden="true"></div>' +
+      '<div class="menu-card-body">' +
+        "<h3>" + esc(item.name) + "</h3>" +
+        '<p class="tag">' + esc(item.category) + (item.vegan ? " · vegan" : "") + "</p>" +
+        '<p class="menu-desc">' + esc(item.desc) + "</p>" +
+      "</div>" +
+      '<div class="menu-card-foot">' +
+        '<span class="price">' + money(item.price) + "</span>" +
+        '<button class="btn btn-small" type="button">View</button>' +
+      "</div>";
+    card.querySelector(".menu-card-art").style.background = item.swatch;
+    card.querySelector("button").addEventListener("click", () => openProduct(item));
+    grid.appendChild(card);
+  });
+}
 
-  /* ---------- Cart drawer ---------- */
-  const drawer = $("#cartDrawer");
-  const overlay = $("#overlay");
+/* ---------- product modal ---------- */
+let pmItem = null;
+let pmQty = 1;
 
-  function renderCart() {
-    const box = $("#cartItems");
-    const items = Cart.items();
-    $("#cartCount").textContent = Cart.count();
-    $("#cartCount").hidden = Cart.count() === 0;
-    $("#cartTotal").textContent = money(Cart.total());
-    $("#checkoutBtn").disabled = items.length === 0;
-    box.innerHTML = "";
-    if (!items.length) {
-      box.innerHTML = `<p class="cart-empty">Your cart is empty.<br />Add something delicious from the menu.</p>`;
-      return;
-    }
-    items.forEach((i) => {
+function openProduct(item) {
+  pmItem = item;
+  pmQty = 1;
+  $("#pmArt").style.background = item.swatch;
+  $("#pmName").textContent = item.name;
+  $("#pmDesc").textContent = item.desc;
+  $("#pmPrice").textContent = money(item.price);
+  $("#pmQty").textContent = "1";
+  openModal($("#productModal"));
+}
+
+/* ---------- cart drawer ---------- */
+function renderCart() {
+  const items = Cart.items();
+  const box = $("#cartItems");
+  box.innerHTML = "";
+  if (!items.length) {
+    box.innerHTML = '<p class="cart-empty">Your tray is empty — the espresso is waiting.</p>';
+  } else {
+    items.forEach((it) => {
       const row = document.createElement("div");
       row.className = "cart-item";
-      row.innerHTML = `
-        <div class="cart-item-art" style="background:${i.hue}">${i.art}</div>
-        <div><h4>${esc(i.name)}</h4><span class="ci-meta">${money(i.price)} each</span></div>
-        <div class="ci-qty">
-          <button data-act="minus" aria-label="Decrease ${esc(i.name)}">−</button>
-          <span>${i.qty}</span>
-          <button data-act="plus" aria-label="Increase ${esc(i.name)}">+</button>
-        </div>`;
-      row.querySelectorAll("button").forEach((b) =>
-        b.addEventListener("click", () =>
-          Cart.setQty(i.id, i.qty + (b.dataset.act === "plus" ? 1 : -1)))
-      );
+      row.innerHTML =
+        '<div class="cart-item-art" aria-hidden="true"></div>' +
+        '<div class="ci-meta"><strong>' + esc(it.name) + "</strong>" +
+        '<span class="ci-price">' + money(it.price * it.qty) + "</span></div>" +
+        '<div class="ci-qty">' +
+          '<button class="icon-btn ci-minus" type="button" aria-label="Decrease">−</button>' +
+          "<span>" + it.qty + "</span>" +
+          '<button class="icon-btn ci-plus" type="button" aria-label="Increase">+</button>' +
+        "</div>";
+      row.querySelector(".cart-item-art").style.background = it.swatch;
+      row.querySelector(".ci-minus").addEventListener("click", () => Cart.setQty(it.id, it.qty - 1));
+      row.querySelector(".ci-plus").addEventListener("click", () => Cart.setQty(it.id, it.qty + 1));
       box.appendChild(row);
     });
   }
+  $("#cartCount").textContent = Cart.count();
+  $("#cartTotal").textContent = money(Cart.total());
+}
 
-  $("#cartOpenBtn").addEventListener("click", () => { drawer.hidden = false; overlay.hidden = false; renderCart(); });
-  $("#cartCloseBtn").addEventListener("click", closeAll);
-  $("#checkoutBtn").addEventListener("click", () => {
-    $("#ckTotal").textContent = money(Cart.total());
-    closeAll();
-    openModal($("#checkoutModal"));
+/* ---------- rewards ---------- */
+function renderRewards() {
+  const beans = Cart.beans();
+  const row = $("#beanRow");
+  row.innerHTML = "";
+  for (let i = 0; i < 10; i++) {
+    const bean = document.createElement("span");
+    bean.className = "bean" + (i < beans ? " earned" : "");
+    bean.setAttribute("aria-hidden", "true");
+    row.appendChild(bean);
+  }
+  const note = $("#rewardsNote");
+  const btn = $("#redeemBtn");
+  if (beans >= 10) {
+    note.textContent = "You have a free coffee waiting.";
+    btn.disabled = false;
+  } else {
+    note.textContent = (10 - beans) + " more orders until a free coffee.";
+    btn.disabled = true;
+  }
+}
+
+/* ---------- booking form ---------- */
+function setErr(id, msg) {
+  const el = $("#" + id + "Err");
+  if (el) el.textContent = msg || "";
+}
+
+function clearErrors() {
+  ["bkName", "bkDate", "bkTime", "bkPeople"].forEach((id) => setErr(id, ""));
+}
+
+/* ---------- modal / drawer plumbing ---------- */
+function openModal(el) {
+  el.hidden = false;
+  el.classList.add("open");
+  $("#overlay").hidden = false;
+  el.setAttribute("aria-hidden", "false");
+}
+
+function closeAll() {
+  document.querySelectorAll(".modal.open").forEach((m) => {
+    m.classList.remove("open");
+    m.hidden = true;
+    m.setAttribute("aria-hidden", "true");
   });
+  $("#cartDrawer").classList.remove("open");
+  $("#cartDrawer").setAttribute("aria-hidden", "true");
+  $("#mainNav").classList.remove("open");
+  $("#navToggle").setAttribute("aria-expanded", "false");
+  $("#overlay").hidden = true;
+}
 
-  /* ---------- Checkout ---------- */
-  $("#checkoutForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = $("#ckName");
-    clearErrors(e.target);
-    if (!name.value.trim()) { setErr(name, "Please tell us a name for the cup."); return; }
-    const total = Cart.total();
-    const n = Cart.count();
-    Cart.addBeans(n); // 1 bean per drink
-    const summary = `${n} item${n > 1 ? "s" : ""} · ${money(total)} · ${$("#ckMode").value} for ${name.value.trim()}`;
-    Cart.clear();
-    closeAll();
-    $("#orderSummary").textContent = summary;
-    openModal($("#orderModal"));
-    startTracking();
-    e.target.reset();
+/* ---------- counters ---------- */
+function animateCounters() {
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = Number(el.dataset.count);
+    let n = 0;
+    const step = Math.max(1, Math.round(target / 24));
+    const t = setInterval(() => {
+      n = Math.min(target, n + step);
+      el.textContent = n;
+      if (n >= target) clearInterval(t);
+    }, 40);
   });
-  $("#ckClose").addEventListener("click", closeAll);
+}
 
-  /* ---------- Order tracking (simulated) ---------- */
-  const STEPS = ["Order received ☕", "Your drink is brewing…", "Ready at the counter!"];
-  let trackTimer;
-  function startTracking() {
-    const el = $("#orderTrack");
-    let step = 0;
-    el.textContent = STEPS[0];
-    clearInterval(trackTimer);
-    trackTimer = setInterval(() => {
-      step++;
-      if (step < STEPS.length) el.textContent = STEPS[step];
-      else { clearInterval(trackTimer); }
-    }, 2500);
-  }
-  $("#orderDone").addEventListener("click", closeAll);
-
-  /* ---------- Rewards ---------- */
-  function renderRewards() {
-    const beans = Cart.beans();
-    const row = $("#beanRow");
-    row.innerHTML = "";
-    for (let i = 0; i < 10; i++) {
-      const b = document.createElement("span");
-      b.className = "bean" + (i < beans % 10 || beans >= 10 && i < beans ? " earned" : "");
-      if (i < beans) b.classList.add("earned");
-      row.appendChild(b);
-    }
-    $("#rewardsNote").textContent = `${beans % 10} of 10 beans toward your next free drink (${beans} total earned)`;
-    $("#redeemBtn").disabled = beans < 10;
-  }
-  $("#redeemBtn").addEventListener("click", () => {
-    if (Cart.spendBeans(10)) toast("Free drink unlocked — show this at the counter!");
-  });
-
-  /* ---------- Booking ---------- */
-  $("#bookingForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    clearErrors(e.target);
-    let ok = true;
-    const name = $("#bkName"), date = $("#bkDate"), time = $("#bkTime");
-    if (!name.value.trim()) { setErr(name, "Please enter your name."); ok = false; }
-    if (!date.value) { setErr(date, "Pick a date."); ok = false; }
-    else if (new Date(date.value + "T23:59") < new Date()) { setErr(date, "Please choose a future date."); ok = false; }
-    if (!time.value) { setErr(time, "Pick a time."); ok = false; }
-    if (!ok) return;
-    toast(`Table for ${$("#bkPeople").value} reserved on ${date.value} at ${time.value}. See you there!`);
-    e.target.reset();
-  });
-
-  function setErr(input, msg) {
-    const p = document.querySelector(`[data-err-for="${input.id}"]`);
-    if (p) p.textContent = msg;
-    input.setAttribute("aria-invalid", "true");
-  }
-  function clearErrors(form) {
-    form.querySelectorAll(".err").forEach((p) => (p.textContent = ""));
-    form.querySelectorAll("[aria-invalid]").forEach((i) => i.removeAttribute("aria-invalid"));
-  }
-
-  /* ---------- Modal / drawer helpers ---------- */
-  function openModal(m) { m.hidden = false; overlay.hidden = false; }
-  function closeAll() {
-    document.querySelectorAll(".modal").forEach((m) => (m.hidden = true));
-    drawer.hidden = true;
-    overlay.hidden = true;
-    $("#mainNav").classList.remove("open");
-    $("#navToggle").setAttribute("aria-expanded", "false");
-  }
-  overlay.addEventListener("click", closeAll);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
-
-  /* ---------- Mobile nav ---------- */
-  $("#navToggle").addEventListener("click", () => {
-    const nav = $("#mainNav");
-    const open = nav.classList.toggle("open");
-    $("#navToggle").setAttribute("aria-expanded", String(open));
-  });
-  document.querySelectorAll("#mainNav a").forEach((a) => a.addEventListener("click", closeAll));
-
-  /* ---------- Animated hero counters ---------- */
-  function animateCounters() {
-    document.querySelectorAll("[data-count]").forEach((el) => {
-      const target = +el.dataset.count;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = target; return; }
-      let cur = 0;
-      const step = Math.max(1, Math.round(target / 60));
-      const t = setInterval(() => {
-        cur += step;
-        if (cur >= target) { cur = target; clearInterval(t); }
-        el.textContent = cur + (target >= 100 ? "+" : "");
-      }, 22);
-    });
-  }
-
-  /* ---------- Init ---------- */
+/* ---------- wire up ---------- */
+document.addEventListener("DOMContentLoaded", () => {
   renderFilters();
   renderMenu();
   renderCart();
   renderRewards();
   animateCounters();
-  Cart.onChange(() => { renderCart(); renderRewards(); });
-})();
+
+  $("#menuSearch").addEventListener("input", (e) => {
+    searchTerm = e.target.value.trim().toLowerCase();
+    renderMenu();
+  });
+
+  $("#cartOpenBtn").addEventListener("click", () => {
+    $("#cartDrawer").classList.add("open");
+    $("#cartDrawer").setAttribute("aria-hidden", "false");
+    $("#overlay").hidden = false;
+  });
+  $("#cartCloseBtn").addEventListener("click", closeAll);
+  $("#overlay").addEventListener("click", closeAll);
+  $("#cartClearBtn").addEventListener("click", () => {
+    if (Cart.count() === 0) return;
+    if (confirm("Clear everything from your tray?")) {
+      Cart.clear();
+      toast("Tray cleared.");
+    }
+  });
+
+  $("#pmClose").addEventListener("click", closeAll);
+  $("#pmMinus").addEventListener("click", () => {
+    pmQty = Math.max(1, pmQty - 1);
+    $("#pmQty").textContent = pmQty;
+  });
+  $("#pmPlus").addEventListener("click", () => {
+    pmQty = Math.min(20, pmQty + 1);
+    $("#pmQty").textContent = pmQty;
+  });
+  $("#pmAdd").addEventListener("click", () => {
+    if (!pmItem) return;
+    Cart.add(pmItem, pmQty);
+    closeAll();
+    toast(pmItem.name + " added to your tray.");
+  });
+
+  $("#redeemBtn").addEventListener("click", () => {
+    Cart.spendBeans(10);
+    renderRewards();
+    toast("Free coffee redeemed — show this at the counter.");
+  });
+
+  $("#themeToggle").addEventListener("click", () => {
+    document.documentElement.classList.toggle("dark");
+    const dark = document.documentElement.classList.contains("dark");
+    try { localStorage.setItem("eo-theme", dark ? "dark" : "light"); } catch (e) {}
+    $("#themeToggle").textContent = dark ? "☀" : "☾";
+  });
+  try {
+    if (localStorage.getItem("eo-theme") === "dark") {
+      document.documentElement.classList.add("dark");
+      $("#themeToggle").textContent = "☀";
+    }
+  } catch (e) {}
+
+  $("#navToggle").addEventListener("click", () => {
+    const nav = $("#mainNav");
+    const open = nav.classList.toggle("open");
+    $("#navToggle").setAttribute("aria-expanded", String(open));
+  });
+  $("#mainNav").addEventListener("click", (e) => {
+    if (e.target.tagName === "A") closeAll();
+  });
+
+  $("#bookingForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearErrors();
+    const name = $("#bkName").value.trim();
+    const date = $("#bkDate").value;
+    const time = $("#bkTime").value;
+    let ok = true;
+    if (!name) { setErr("bkName", "Please tell us your name."); ok = false; }
+    if (!date) { setErr("bkDate", "Pick a date."); ok = false; }
+    if (!time) { setErr("bkTime", "Pick a time."); ok = false; }
+    if (!ok) return;
+    toast("Table requested for " + name + " — we'll confirm by phone.");
+    e.target.reset();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+  });
+
+  Cart.onChange(() => {
+    renderCart();
+    renderRewards();
+  });
+});
