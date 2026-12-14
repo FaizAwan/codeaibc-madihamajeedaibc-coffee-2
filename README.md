@@ -1,2 +1,5 @@
-# codeaibc-madihamajeedaibc-coffee-2
-coffee by madiha
+# coffee
+
+Built by **madiha** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/madihamajeedaibc/coffee-2/
